@@ -84,6 +84,16 @@
     .tagline { display: none; }
   }
 
+  @media (max-width: 640px) {
+    header { padding: 0.65rem 1rem; gap: 0.5rem; flex-wrap: nowrap; }
+    header h1 { font-size: 1rem; white-space: nowrap; }
+    .branchbar label[for="branch"] { display: none; }
+    .branchbar { gap: 0.35rem; }
+    .ghlink { padding: 0.32rem 0.55rem; }
+    #log { min-height: 8rem; max-height: 22rem; }
+    #statsbar, .layout { padding-left: 1rem; padding-right: 1rem; }
+  }
+
   /* ---- stats strip ---- */
   #statsbar {
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
