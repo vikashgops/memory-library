@@ -97,6 +97,8 @@ CONCLUSION_COLUMNS = [
 def connect(path: str) -> sqlite3.Connection:
     # check_same_thread=False lets the FastAPI demo serve from a threadpool;
     # all writes still funnel through this one connection.
+    """Open (or create) the SQLite store and install the schema.
+    """
     conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
@@ -119,4 +121,6 @@ def _migrate(conn: sqlite3.Connection) -> None:
 
 
 def row_to_dict(row: sqlite3.Row) -> dict:
+    """Convert a sqlite3.Row into a plain dict.
+    """
     return {key: row[key] for key in row.keys()}

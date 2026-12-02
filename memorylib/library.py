@@ -113,6 +113,8 @@ class MemoryLibrary(InsightMixin):
         handler(branch, payload, ts, cascade)
 
     def events(self, type_: str | None = None) -> list[dict]:
+        """Return recorded events, optionally filtered by event type.
+        """
         sql = "SELECT * FROM events"
         args: tuple = ()
         if type_:
@@ -129,6 +131,11 @@ class MemoryLibrary(InsightMixin):
 
     def add_source(self, title: str, content: str,
                    actor: str = "system") -> str:
+        """Register a piece of evidence (a document, feed or note) and return its id.
+
+                ``recorded_at`` defaults to now; pass it to backfill a source the
+                library learned about earlier.
+        """
         source_id = self._new_id("src")
         self._emit("source.added", MAIN_BRANCH,
                    {"source_id": source_id, "title": title, "content": content},
@@ -142,9 +149,13 @@ class MemoryLibrary(InsightMixin):
             (p["source_id"], p["title"], p.get("content"), ts))
 
     def get_source(self, source_id: str) -> dict | None:
+        """Return one source by id, or None when it does not exist.
+        """
         return self._one_row("SELECT * FROM sources WHERE id = ?", (source_id,))
 
     def sources(self) -> list[dict]:
+        """Return every source, including deleted ones (history is never erased).
+        """
         return self._rows("SELECT * FROM sources ORDER BY recorded_at")
 
     def delete_source(self, source_id: str, actor: str = "system") -> None:
@@ -537,6 +548,11 @@ class MemoryLibrary(InsightMixin):
     # ------------------------------------------------------------------
 
     def add_entity(self, name: str) -> str:
+        """Return the id of the entity called ``name``, creating it on first use.
+
+                Names are stripped of surrounding whitespace; blank names are
+                rejected. The same name always resolves to the same entity.
+        """
         name = name.strip()
         if not name:
             raise MemoryLibError("entity name must not be empty")
@@ -554,9 +570,13 @@ class MemoryLibrary(InsightMixin):
             (p["entity_id"], p["name"], ts))
 
     def get_entity(self, entity_id: str) -> dict | None:
+        """Return one entity by id, or None when it does not exist.
+        """
         return self._one_row("SELECT * FROM entities WHERE id = ?", (entity_id,))
 
     def entities(self) -> list[dict]:
+        """Return every known entity.
+        """
         return self._rows("SELECT * FROM entities ORDER BY recorded_at")
 
     def resolve_entity(self, ref: str | None) -> str | None:
@@ -817,6 +837,10 @@ class MemoryLibrary(InsightMixin):
 
     def retract_fact(self, fact_id: str, reason: str = "retracted",
                      actor: str = "system") -> None:
+        """Mark a fact as no longer claimed (it was never true, or stopped
+                being true). The fact stays in history; it just stops counting as
+                active evidence, and dependent conclusions are recomputed.
+        """
         fact = self.get_fact(fact_id)
         if fact is None or fact["superseded_at"] is not None:
             raise NotFound(f"active fact {fact_id}")
@@ -837,6 +861,8 @@ class MemoryLibrary(InsightMixin):
             self._facts_changed(branch, {p["fact_id"]})
 
     def get_fact(self, fact_id: str) -> dict | None:
+        """Return one fact by id, or None when it does not exist.
+        """
         return self._one_row("SELECT * FROM facts WHERE id = ?", (fact_id,))
 
     def current_facts(self, branch: str = MAIN_BRANCH, entity_id: str | None = None,
@@ -1048,6 +1074,8 @@ class MemoryLibrary(InsightMixin):
             (p.get("resolution") or p.get("keep_fact_id"), ts, p["conflict_id"]))
 
     def conflicts(self, branch: str = MAIN_BRANCH, open_only: bool = False) -> list[dict]:
+        """Return recorded conflicts on a branch; ``open_only`` skips resolved ones.
+        """
         sql = "SELECT * FROM conflicts WHERE branch = ?"
         if open_only:
             sql += " AND status = 'open'"
@@ -1179,6 +1207,8 @@ class MemoryLibrary(InsightMixin):
             self._on_conclusion_derived(branch, p, ts, cascade)
 
     def get_conclusion(self, conclusion_id: str) -> dict | None:
+        """Return one conclusion by id, or None when it does not exist.
+        """
         row = self._one_row("SELECT * FROM conclusions WHERE id = ?",
                             (conclusion_id,))
         if row is not None:
@@ -1194,6 +1224,12 @@ class MemoryLibrary(InsightMixin):
 
     def conclusions(self, branch: str = MAIN_BRANCH,
                     include_closed: bool = False) -> list[dict]:
+        """Return conclusions derived on a branch.
+
+                By default only the latest, still-open state of each conclusion is
+                returned; ``include_closed`` also returns superseded or retracted
+                states for audit.
+        """
         sql = "SELECT * FROM conclusions WHERE branch = ?"
         if not include_closed:
             sql += " AND status = 'valid'"
@@ -1260,6 +1296,8 @@ class MemoryLibrary(InsightMixin):
         return name == MAIN_BRANCH or name in self.branches()
 
     def branches(self) -> list[str]:
+        """Return the names of all branches that have any recorded state.
+        """
         return [r["branch"] for r in self._rows(
             "SELECT DISTINCT branch FROM facts UNION"
             " SELECT branch FROM conclusions UNION"
@@ -1430,6 +1468,9 @@ class MemoryLibrary(InsightMixin):
     # ------------------------------------------------------------------
 
     def proof_fact(self, fact_id: str) -> dict:
+        """Return the evidence chain behind a fact: source, excerpt, actor
+                and the event that asserted it.
+        """
         fact = self.get_fact(fact_id)
         if fact is None:
             raise NotFound(f"fact {fact_id}")

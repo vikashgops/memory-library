@@ -36,7 +36,7 @@ that one test file skips itself.
 python3 -m pytest tests/ -q
 ```
 
-Expected: **234 passed, 3 skipped** (the skips are the optional Playwright
+Expected: **241 passed, 3 skipped** (the skips are the optional Playwright
 UI tests; they need `playwright` + its chromium installed). This is the full correctness suite - it takes a few
 seconds.
 
