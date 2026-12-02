@@ -3,31 +3,31 @@
 <head>
 <meta charset="utf-8">
 <title>Memory Library - version-controlled reasoning database</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Ccircle cx='11' cy='11' r='3.2' fill='white'/%3E%3Ccircle cx='21' cy='11' r='3.2' fill='white'/%3E%3Ccircle cx='16' cy='22' r='3.2' fill='white'/%3E%3Cpath d='M11 11h10M12.5 13.5 15 19.5M19.5 13.5 17 19.5' stroke='white' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e7a5f'/%3E%3Ccircle cx='11' cy='11' r='3.2' fill='white'/%3E%3Ccircle cx='21' cy='11' r='3.2' fill='white'/%3E%3Ccircle cx='16' cy='22' r='3.2' fill='white'/%3E%3Cpath d='M11 11h10M12.5 13.5 15 19.5M19.5 13.5 17 19.5' stroke='white' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   :root {
-    --ink: #16202e;
-    --muted: #5f6b7a;
-    --line: #e3e7ee;
-    --bg: #f4f5f7;
-    --card: #ffffff;
-    --accent: #4f46e5;
-    --accent-deep: #4338ca;
-    --accent-soft: #eef0fe;
-    --danger: #dc2626;
-    --danger-soft: #fef2f2;
-    --danger-line: #fecaca;
-    --warn: #b45309;
-    --warn-soft: #fffbeb;
-    --ok: #047857;
-    --ok-soft: #ecfdf5;
-    --term-bg: #111827;
-    --term-ink: #d8dee9;
+    --ink: #1e2a23;
+    --muted: #5f6e66;
+    --line: #e3ded2;
+    --bg: #f6f4ee;
+    --card: #fffdf8;
+    --accent: #0e7a5f;
+    --accent-deep: #0a5f4a;
+    --accent-soft: #e2efe9;
+    --danger: #b42318;
+    --danger-soft: #fdf0ee;
+    --danger-line: #f2cfc7;
+    --warn: #a35c07;
+    --warn-soft: #fdf3e3;
+    --ok: #0e7a5f;
+    --ok-soft: #e2efe9;
+    --term-bg: #10231c;
+    --term-ink: #d5e5dc;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     --radius: 12px;
-    --shadow-sm: 0 1px 2px rgba(22, 32, 46, 0.05);
-    --shadow-md: 0 4px 14px rgba(22, 32, 46, 0.08);
+    --shadow-sm: 0 1px 2px rgba(30, 42, 35, 0.05);
+    --shadow-md: 0 4px 14px rgba(30, 42, 35, 0.08);
   }
   * { box-sizing: border-box; }
   body {
@@ -52,8 +52,8 @@
   }
   header h1::before {
     content: ""; width: 0.85rem; height: 0.85rem; border-radius: 4px;
-    background: linear-gradient(135deg, var(--accent), #818cf8);
-    box-shadow: 0 1px 3px rgba(79, 70, 229, 0.4);
+    background: linear-gradient(135deg, var(--accent), #e9a23b);
+    box-shadow: 0 1px 3px rgba(14, 122, 95, 0.35);
   }
   .branchbar {
     margin-left: auto; display: flex; align-items: center; gap: 0.45rem;
@@ -148,9 +148,9 @@
   .wi-line { padding: 0.35rem 0; border-top: 1px solid var(--line);
              overflow-wrap: anywhere; font-size: 0.88rem; }
   .wi-bad { color: #b42318; font-weight: 600; }
-  .wi-ok { color: #067647; font-weight: 600; }
+  .wi-ok { color: #0a5f4a; font-weight: 600; }
   #st-integrity-card.bad .num { color: #b42318; }
-  #st-integrity-card.good .num { color: #067647; }
+  #st-integrity-card.good .num { color: #0a5f4a; }
   #importform { flex-wrap: wrap; }
   #importfile { flex: 1 1 11rem; }
   #importentity { flex: 1 1 9rem; }
@@ -176,7 +176,7 @@
   }
   .q {
     align-self: flex-end; color: #fff;
-    background: linear-gradient(135deg, var(--accent), #6366f1);
+    background: linear-gradient(135deg, var(--accent), #14916f);
     border-radius: 14px 14px 4px 14px; padding: 0.55rem 0.9rem;
     max-width: 85%; font-size: 0.92rem; box-shadow: var(--shadow-sm);
   }
@@ -237,7 +237,7 @@
   #importreview { margin-top: 0.75rem; }
   #importreview > button { margin-top: 0.6rem; }
   .identitynote {
-    background: var(--accent-soft); border: 1px solid #dfe3fb;
+    background: var(--accent-soft); border: 1px solid #c4ddd2;
     border-radius: 8px; padding: 0.5rem 0.7rem;
   }
 
@@ -255,7 +255,7 @@
     border-radius: 8px; padding: 0.5rem 0.7rem; margin: 0.35rem 0;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .candidate:hover { border-color: #c7cedb; box-shadow: var(--shadow-sm); }
+  .candidate:hover { border-color: #c9c2b1; box-shadow: var(--shadow-sm); }
   .candidate .val { font-family: var(--mono); font-weight: 700;
                     font-size: 0.95rem; }
   .candidate .src { color: var(--muted); font-size: 0.78rem; flex: 1; }
@@ -276,7 +276,7 @@
     cursor: pointer; background: var(--card);
     transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
   }
-  .conclusion:hover { background: #fbfcfe; box-shadow: var(--shadow-sm); }
+  .conclusion:hover { background: #fbf9f4; box-shadow: var(--shadow-sm); }
   .conclusion.invalid, .conclusion.conflicted {
     border-left-color: var(--warn);
   }
@@ -304,7 +304,7 @@
   .proof {
     white-space: pre-wrap; font-family: var(--mono); font-size: 0.78rem;
     background: var(--term-bg); color: var(--term-ink);
-    border: 1px solid #1f2937;
+    border: 1px solid #24312b;
     padding: 0.75rem 0.9rem; border-radius: 10px; margin: -0.2rem 0 0.7rem;
     line-height: 1.55; box-shadow: var(--shadow-sm);
     animation: rise 0.18s ease-out;
@@ -313,10 +313,10 @@
   /* ---- scrollbars ---- */
   #log::-webkit-scrollbar, .rail::-webkit-scrollbar { width: 8px; }
   #log::-webkit-scrollbar-thumb, .rail::-webkit-scrollbar-thumb {
-    background: #d3d9e2; border-radius: 8px;
+    background: #d6d0c2; border-radius: 8px;
   }
   #log::-webkit-scrollbar-thumb:hover,
-  .rail::-webkit-scrollbar-thumb:hover { background: #b9c2cf; }
+  .rail::-webkit-scrollbar-thumb:hover { background: #b3aa96; }
 
   footer {
     max-width: 75rem; margin: 1.4rem auto 0; padding: 0 2rem;
