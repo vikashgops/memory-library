@@ -102,6 +102,8 @@ class RuleBasedExtractor:
         self.valid_from = valid_from
 
     def extract(self, content: str) -> list[CandidateFact]:
+        """Extract ``Entity: predicate value`` lines into candidate facts.
+        """
         out = []
         for line in content.splitlines():
             match = self.LINE.match(line)
@@ -150,6 +152,8 @@ Document:
         self.timeout = timeout
 
     def available(self) -> bool:
+        """Return True when the Ollama server answers on the configured host.
+        """
         try:
             with urllib.request.urlopen(self.host + "/api/tags", timeout=5) as res:
                 return res.status == 200
@@ -157,6 +161,12 @@ Document:
             return False
 
     def extract(self, content: str) -> list[CandidateFact]:
+        """Ask the local model for candidate facts and parse its JSON reply.
+
+                Raises ExtractionError when the server is unreachable, times out
+                or returns unparseable JSON - callers can then fall back to the
+                rule-based extractor.
+        """
         request = urllib.request.Request(
             self.host + "/api/generate",
             data=json.dumps({

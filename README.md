@@ -14,7 +14,7 @@ See **SETUP-MAC.md** for Mac setup and **CAPABILITY-MATRIX.md** for the
 honest tested/not-tested/absent inventory.
 
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![tests: 234 passing](https://img.shields.io/badge/tests-234%20passing-brightgreen)
+![tests: 241 passing](https://img.shields.io/badge/tests-241%20passing-brightgreen)
 ![core dependencies: zero](https://img.shields.io/badge/core%20dependencies-zero-brightgreen)
 ![license: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -57,7 +57,7 @@ Run the tests:
 
 ```bash
 pip install -r requirements.txt
-python3 -m pytest tests/ -q          # 234 passed, 3 skipped (the skips are optional Playwright UI tests)
+python3 -m pytest tests/ -q          # 241 passed, 3 skipped (the skips are optional Playwright UI tests)
 ML_SCALE=big python3 -m pytest tests/test_scale.py tests/test_stateful.py   # 50k-fact tier + 36k-operation random-walk audit (~2 min)
 ```
 

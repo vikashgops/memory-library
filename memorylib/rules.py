@@ -101,11 +101,15 @@ def avg_values(view: ReadView, params: dict):
 
 
 def min_value(view: ReadView, params: dict):
+    """Rule helper: the smallest numeric value among the given facts.
+    """
     return min(view.value(entity, params["predicate"])
                for entity in params["entities"])
 
 
 def max_value(view: ReadView, params: dict):
+    """Rule helper: the largest numeric value among the given facts.
+    """
     return max(view.value(entity, params["predicate"])
                for entity in params["entities"])
 
