@@ -537,6 +537,9 @@ class MemoryLibrary(InsightMixin):
     # ------------------------------------------------------------------
 
     def add_entity(self, name: str) -> str:
+        name = name.strip()
+        if not name:
+            raise MemoryLibError("entity name must not be empty")
         existing = self._one_row("SELECT * FROM entities WHERE name = ?", (name,))
         if existing:
             return existing["id"]
@@ -1252,6 +1255,10 @@ class MemoryLibrary(InsightMixin):
     # branches and merge
     # ------------------------------------------------------------------
 
+    def _branch_exists(self, name: str) -> bool:
+        # The main branch exists from the start, before any event names it.
+        return name == MAIN_BRANCH or name in self.branches()
+
     def branches(self) -> list[str]:
         return [r["branch"] for r in self._rows(
             "SELECT DISTINCT branch FROM facts UNION"
@@ -1262,6 +1269,8 @@ class MemoryLibrary(InsightMixin):
         """Fork a branch: current facts and conclusions are copied over."""
         if name in self.branches():
             raise BranchExists(name)
+        if not self._branch_exists(from_branch):
+            raise NotFound(f"branch {from_branch}")
         self._emit("branch.created", name,
                    {"branch": name, "from_branch": from_branch})
         for fact in self.current_facts(from_branch):
@@ -1284,6 +1293,9 @@ class MemoryLibrary(InsightMixin):
     def merge_branch(self, source: str, into: str = MAIN_BRANCH) -> dict:
         """Merge a branch. Agreements are absorbed; disagreements become
         open conflicts - nothing is silently overwritten."""
+        for branch in (source, into):
+            if not self._branch_exists(branch):
+                raise NotFound(f"branch {branch}")
         report = {"added": [], "skipped": [], "conflicts": []}
         for fact in self.current_facts(source):
             if fact["branch"] == into:
