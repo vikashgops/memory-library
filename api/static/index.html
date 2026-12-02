@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Memory Library</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --ink: #16202e;
+    --muted: #5f6b7a;
+    --line: #e3e7ee;
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --accent: #4f46e5;
+    --accent-deep: #4338ca;
+    --accent-soft: #eef0fe;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --danger-line: #fecaca;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --ok: #047857;
+    --ok-soft: #ecfdf5;
+    --term-bg: #111827;
+    --term-ink: #d8dee9;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --radius: 12px;
+    --shadow-sm: 0 1px 2px rgba(22, 32, 46, 0.05);
+    --shadow-md: 0 4px 14px rgba(22, 32, 46, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink); background: var(--bg);
+    margin: 0; padding: 0 0 2.5rem;
+  }
+
+  /* ---- header ---- */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 0.85rem 2rem; display: flex; align-items: center;
+    gap: 1rem; flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 1.12rem; margin: 0; letter-spacing: -0.015em;
+    display: flex; align-items: center; gap: 0.55rem;
+  }
+  header h1::before {
+    content: ""; width: 0.85rem; height: 0.85rem; border-radius: 4px;
+    background: linear-gradient(135deg, var(--accent), #818cf8);
+    box-shadow: 0 1px 3px rgba(79, 70, 229, 0.4);
+  }
+  .branchbar {
+    margin-left: auto; display: flex; align-items: center; gap: 0.45rem;
+    font-size: 0.82rem; color: var(--muted);
+  }
+  .branchbar select {
+    font: inherit; color: var(--ink); padding: 0.38rem 0.6rem;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+    cursor: pointer;
+  }
+  .branchbar select:focus { outline: 2px solid var(--accent-soft);
+                            border-color: var(--accent); }
+
+  /* ---- stats strip ---- */
+  #statsbar {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.9rem; padding: 1.1rem 2rem 0; max-width: 75rem; margin: 0 auto;
+  }
+  .stat {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 0.7rem 1rem;
+    box-shadow: var(--shadow-sm); min-width: 0;
+    display: flex; align-items: baseline; gap: 0.6rem;
+  }
+  .stat .num {
+    font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .lbl {
+    color: var(--muted); font-size: 0.74rem; text-transform: uppercase;
+    letter-spacing: 0.06em; font-weight: 600;
+  }
+  .stat.hot { border-color: var(--danger-line); background: var(--danger-soft); }
+  .stat.hot .num { color: var(--danger); }
+  @media (max-width: 640px) {
+    #statsbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #st-integrity-card { grid-column: 1 / -1; }
+  }
+
+  .layout {
+    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 1.1rem; padding: 1.1rem 2rem 0; max-width: 75rem;
+    margin: 0 auto; align-items: stretch;
+    height: calc(100vh - 10.5rem); min-height: 28rem; box-sizing: border-box;
+  }
+  .layout > .panel { display: flex; flex-direction: column; min-width: 0; }
+  .rail { overflow-y: auto; overflow-x: hidden; min-width: 0; }
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; height: auto; }
+    .rail { overflow: visible; }
+  }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 1rem 1.2rem;
+    box-shadow: var(--shadow-sm); min-width: 0;
+  }
+  /* long paths, predicates and notes must wrap, never overflow */
+  .panel p, .panel .meta, .identitynote, .candidate,
+  .candidate .val, .candidate .src, #log .a, #log .q {
+    overflow-wrap: anywhere; word-break: break-word;
+  }
+  #importform, #whatifform { flex-wrap: wrap; display: flex; gap: 0.5rem; }
+  #wi-source { flex: 1 1 10rem; min-width: 0; }
+  .wi-line { padding: 0.35rem 0; border-top: 1px solid var(--line);
+             overflow-wrap: anywhere; font-size: 0.88rem; }
+  .wi-bad { color: #b42318; font-weight: 600; }
+  .wi-ok { color: #067647; font-weight: 600; }
+  #st-integrity-card.bad .num { color: #b42318; }
+  #st-integrity-card.good .num { color: #067647; }
+  #importform { flex-wrap: wrap; }
+  #importfile { flex: 1 1 11rem; }
+  #importentity { flex: 1 1 9rem; }
+  .panel h2 {
+    font-size: 0.74rem; margin: 0 0 0.85rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted); font-weight: 700;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .panel h2 .meta { text-transform: none; letter-spacing: 0;
+                    font-weight: 500; }
+  .rail { display: grid; gap: 1.1rem; align-content: start; }
+
+  /* ---- chat ---- */
+  #log {
+    flex: 1; min-height: 18rem; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 0.55rem;
+    padding: 0.15rem 0.35rem 0.15rem 0.15rem;
+  }
+  .q, .a { animation: rise 0.18s ease-out; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  .q {
+    align-self: flex-end; color: #fff;
+    background: linear-gradient(135deg, var(--accent), #6366f1);
+    border-radius: 14px 14px 4px 14px; padding: 0.55rem 0.9rem;
+    max-width: 85%; font-size: 0.92rem; box-shadow: var(--shadow-sm);
+  }
+  .a {
+    align-self: flex-start; background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px 14px 14px 4px; padding: 0.6rem 0.9rem;
+    max-width: 85%; font-size: 0.92rem; white-space: pre-wrap;
+    line-height: 1.55; box-shadow: var(--shadow-sm);
+  }
+  .a.pending { color: var(--muted); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+  form { display: flex; gap: 0.6rem; margin-top: 0.9rem; }
+  input:not([type=checkbox]) {
+    flex: 1; min-width: 0; max-width: 100%;
+    padding: 0.6rem 0.8rem; font: inherit; font-size: 0.92rem;
+    border: 1px solid var(--line); border-radius: 9px; background: var(--bg);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input[type=file] { font-size: 0.82rem; color: var(--muted); }
+  input[type=checkbox] {
+    flex: 0 0 auto; width: 1rem; height: 1rem; accent-color: var(--accent);
+    cursor: pointer;
+  }
+  input:focus { outline: 2px solid var(--accent-soft);
+                border-color: var(--accent); background: var(--card); }
+  button {
+    font: inherit; font-size: 0.88rem; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 9px;
+    background: var(--card); color: var(--ink); padding: 0.45rem 1rem;
+    transition: border-color 0.15s, color 0.15s, background 0.15s,
+                box-shadow 0.15s;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  form button, #importreview > button {
+    background: var(--accent); border-color: var(--accent);
+    color: #fff; font-weight: 600; box-shadow: var(--shadow-sm);
+  }
+  form button:hover, #importreview > button:hover {
+    background: var(--accent-deep); border-color: var(--accent-deep);
+    color: #fff;
+  }
+  button:disabled {
+    opacity: 0.45; cursor: not-allowed;
+    background: var(--accent) !important; color: #fff !important;
+    border-color: var(--accent) !important; box-shadow: none;
+  }
+  button:focus-visible, a:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px;
+  }
+  .hint { color: var(--muted); font-size: 0.8rem; margin-top: 0.8rem;
+          line-height: 1.5; }
+  .hint code { font-family: var(--mono); font-size: 0.78rem;
+               background: var(--bg); padding: 0.1rem 0.35rem;
+               border-radius: 4px; border: 1px solid var(--line); }
+
+  /* ---- import review ---- */
+  #importreview { margin-top: 0.75rem; }
+  #importreview > button { margin-top: 0.6rem; }
+  .identitynote {
+    background: var(--accent-soft); border: 1px solid #dfe3fb;
+    border-radius: 8px; padding: 0.5rem 0.7rem;
+  }
+
+  /* ---- conflicts ---- */
+  .conflict {
+    background: var(--danger-soft); border: 1px solid var(--danger-line);
+    border-radius: 10px; padding: 0.7rem 0.9rem; margin-bottom: 0.7rem;
+  }
+  .conflict .pred { font-weight: 650; font-size: 0.95rem; }
+  .conflict .why { color: var(--muted); font-size: 0.78rem;
+                   margin: 0.1rem 0 0.5rem; }
+  .candidate {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; padding: 0.5rem 0.7rem; margin: 0.35rem 0;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .candidate:hover { border-color: #c7cedb; box-shadow: var(--shadow-sm); }
+  .candidate .val { font-family: var(--mono); font-weight: 700;
+                    font-size: 0.95rem; }
+  .candidate .src { color: var(--muted); font-size: 0.78rem; flex: 1; }
+  .candidate a { color: var(--accent); font-size: 0.78rem;
+                 text-decoration: none; white-space: nowrap; }
+  .candidate a:hover { text-decoration: underline; }
+  .candidate button {
+    font-size: 0.76rem; padding: 0.28rem 0.7rem;
+    border-color: var(--danger); color: var(--danger);
+    border-radius: 7px; font-weight: 600;
+  }
+  .candidate button:hover { background: var(--danger); color: #fff; }
+
+  /* ---- conclusions ---- */
+  .conclusion {
+    border: 1px solid var(--line); border-left: 4px solid var(--ok);
+    border-radius: 10px; padding: 0.6rem 0.85rem; margin-bottom: 0.6rem;
+    cursor: pointer; background: var(--card);
+    transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
+  }
+  .conclusion:hover { background: #fbfcfe; box-shadow: var(--shadow-sm); }
+  .conclusion.invalid, .conclusion.conflicted {
+    border-left-color: var(--warn);
+  }
+  .conclusion .head { display: flex; align-items: center; gap: 0.55rem;
+                      flex-wrap: wrap; }
+  .conclusion .rule { font-weight: 600; font-size: 0.92rem; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; border-radius: 999px; padding: 0.14rem 0.6rem;
+  }
+  .badge::before { content: ""; width: 0.4rem; height: 0.4rem;
+                   border-radius: 999px; background: currentColor; }
+  .badge.valid { background: var(--ok-soft); color: var(--ok); }
+  .badge.invalid, .badge.conflicted { background: var(--warn-soft);
+                                      color: var(--warn); }
+  .conclusion .value { font-family: var(--mono); font-weight: 700;
+                       font-size: 1rem; }
+  .meta { color: var(--muted); font-size: 0.76rem; margin-top: 0.25rem; }
+  .empty {
+    color: var(--muted); font-size: 0.85rem; text-align: center;
+    padding: 1.1rem 0.5rem; border: 1px dashed var(--line);
+    border-radius: 10px; background: var(--bg);
+  }
+  .proof {
+    white-space: pre-wrap; font-family: var(--mono); font-size: 0.78rem;
+    background: var(--term-bg); color: var(--term-ink);
+    border: 1px solid #1f2937;
+    padding: 0.75rem 0.9rem; border-radius: 10px; margin: -0.2rem 0 0.7rem;
+    line-height: 1.55; box-shadow: var(--shadow-sm);
+    animation: rise 0.18s ease-out;
+  }
+
+  /* ---- scrollbars ---- */
+  #log::-webkit-scrollbar, .rail::-webkit-scrollbar { width: 8px; }
+  #log::-webkit-scrollbar-thumb, .rail::-webkit-scrollbar-thumb {
+    background: #d3d9e2; border-radius: 8px;
+  }
+  #log::-webkit-scrollbar-thumb:hover,
+  .rail::-webkit-scrollbar-thumb:hover { background: #b9c2cf; }
+
+  footer {
+    max-width: 75rem; margin: 1.4rem auto 0; padding: 0 2rem;
+    color: var(--muted); font-size: 0.76rem; text-align: center;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Memory Library</h1>
+  <div class="branchbar">
+    <label for="branch">branch</label>
+    <select id="branch"><option value="main">main</option></select>
+  </div>
+</header>
+
+<div id="statsbar" aria-live="polite">
+  <div class="stat"><span class="num" id="st-facts">0</span>
+    <span class="lbl">facts</span></div>
+  <div class="stat"><span class="num" id="st-sources">0</span>
+    <span class="lbl">sources</span></div>
+  <div class="stat"><span class="num" id="st-conclusions">0</span>
+    <span class="lbl">conclusions</span></div>
+  <div class="stat" id="st-conflicts-card"><span class="num" id="st-conflicts">0</span>
+    <span class="lbl">open conflicts</span></div>
+  <div class="stat" id="st-integrity-card"><span class="num" id="st-integrity">-</span>
+    <span class="lbl">integrity</span></div>
+</div>
+
+<div class="layout">
+  <div class="panel">
+    <h2>Chat</h2>
+    <div id="log"></div>
+    <form id="f">
+      <input id="q" autocomplete="off" placeholder="ask a question..." autofocus>
+      <button>Ask</button>
+    </form>
+  </div>
+  <div class="rail">
+    <div class="panel">
+      <h2>Import document</h2>
+      <form id="importform">
+        <input type="file" id="importfile" accept=".pdf,.docx">
+        <input type="text" id="importentity" placeholder="same document as (optional)" title="Continue an existing document intentionally: the exact entity name it was imported under. Leave empty for a new document." aria-label="same document as (optional): exact entity name to continue an existing document">
+        <button type="submit">Upload</button>
+      </form>
+      <div id="importreview"></div>
+    </div>
+    <div class="panel">
+      <h2>Open conflicts</h2>
+      <div id="conflicts"></div>
+    </div>
+    <div class="panel" id="whatif-panel">
+      <h2>What if? <span class="meta">(dry run, changes nothing)</span></h2>
+      <form id="whatifform">
+        <select id="wi-source" aria-label="source to test"></select>
+        <select id="wi-op" aria-label="operation">
+          <option value="delete_source">delete source</option>
+          <option value="purge_source">purge source</option>
+        </select>
+        <button type="submit">Preview</button>
+      </form>
+      <div id="wi-result"><div class="empty">Pick a source to see what would break.</div></div>
+    </div>
+    <div class="panel">
+      <h2>Conclusions <span class="meta">(click for proof)</span></h2>
+      <div id="conclusions"></div>
+    </div>
+  </div>
+</div>
+
+<footer>Local demo server. No authentication; run on localhost only. Corrections never overwrite, and the engine refuses to guess when sources disagree.</footer>
+
+<script>
+const log = document.getElementById("log");
+const branchSel = document.getElementById("branch");
+const branch = () => branchSel.value || "main";
+
+// -- import review ----------------------------------------------------------
+// Nothing reaches main from an upload: facts stage on an import-* branch
+// and only explicitly accepted candidates are asserted onto main.
+
+const importForm = document.getElementById("importform");
+const importReview = document.getElementById("importreview");
+
+function addMsg(cls, text) {
+  const el = document.createElement("div");
+  el.className = cls;
+  el.textContent = text;
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+}
+
+importForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const file = document.getElementById("importfile").files[0];
+  if (!file) return;
+  const body = new FormData();
+  body.append("file", file);
+  const entity = document.getElementById("importentity").value.trim();
+  if (entity) body.append("entity", entity);
+  const resp = await fetch("/import", {method: "POST", body});
+  const data = await resp.json();
+  if (!resp.ok) { addMsg("a", "Import refused: " + (data.detail || resp.status)); return; }
+  renderReview(data.branch, data.facts, data.report || {});
+});
+
+function renderReview(branch, facts, report) {
+  importReview.innerHTML = "";
+  if (report.identity_note) {
+    const note = document.createElement("p");
+    note.className = "meta identitynote";
+    note.textContent = "Document identity: " + report.identity_note;
+    importReview.appendChild(note);
+  }
+  if (!facts.length) {
+    importReview.innerHTML = '<p class="meta">Nothing new proposed.</p>';
+    return;
+  }
+  const head = document.createElement("p");
+  head.className = "meta";
+  head.textContent = facts.length + " extracted page/section text " +
+    "candidate(s) staged on " + branch + " (raw text only - no semantic " +
+    "extraction). Check each one you have reviewed, then confirm.";
+  importReview.appendChild(head);
+  const boxes = [];
+  const confirmBtn = document.createElement("button");
+  confirmBtn.textContent = "Confirm accepted";
+  confirmBtn.disabled = true;  // nothing to confirm until explicit selection
+  for (const f of facts) {
+    const row = document.createElement("label");
+    row.className = "candidate";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = false;  // review starts unaccepted, always
+    box.dataset.factId = f.fact_id;
+    box.onchange = () => {
+      confirmBtn.disabled = !boxes.some(b => b.checked);
+    };
+    boxes.push(box);
+    row.appendChild(box);
+    const text = document.createElement("span");
+    text.textContent = " " + f.entity + " / " + f.predicate +
+      " (" + f.value_chars + " chars)";
+    row.appendChild(text);
+    if (f.replaces_preview) {
+      const repl = document.createElement("div");
+      repl.className = "meta";
+      repl.textContent = "changes current value: " +
+        f.replaces_preview.slice(0, 80) +
+        (f.replaces_preview.length > 80 ? "..." : "");
+      row.appendChild(repl);
+    }
+    if (f.excerpt) {
+      const link = document.createElement("a");
+      link.href = "#";
+      link.textContent = " [source]";
+      link.onclick = async (e) => {
+        e.preventDefault();
+        const src = await fetch("/sources/" + f.source_id).then(r => r.json());
+        addMsg("a", "Source: " + src.title + "\n\n" + src.content);
+      };
+      row.appendChild(link);
+    }
+    importReview.appendChild(row);
+  }
+  confirmBtn.onclick = async () => {
+    const accepted = boxes.filter(b => b.checked).map(b => b.dataset.factId);
+    if (!accepted.length) { addMsg("a", "Nothing accepted - main is unchanged."); return; }
+    const resp = await fetch("/import/" + branch + "/confirm", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({accepted_fact_ids: accepted}),
+    });
+    const data = await resp.json();
+    if (!resp.ok) { addMsg("a", "Confirm failed: " + (data.detail || resp.status)); return; }
+    addMsg("a", "Accepted " + data.asserted.length + " fact(s) onto main" +
+      (data.absorbed.length ? ", " + data.absorbed.length + " already known" : "") +
+      (data.conflicts.length ? " - " + data.conflicts.length + " open conflict(s) need review" : "") + ".");
+    // a confirm can re-home the document to a disambiguated entity -
+    // that identity choice must be visible, not dropped
+    (data.identity_notes || []).forEach(n =>
+      addMsg("a", "Document identity: " + n));
+    importReview.innerHTML = "";
+    refreshState();
+  };
+  importReview.appendChild(confirmBtn);
+}
+
+async function loadBranches() {
+  const fetched = await fetch("/branches").then(r => r.json());
+  const branches = [...new Set(["main", ...fetched])];
+  const current = branchSel.value || "main";
+  branchSel.innerHTML = "";
+  for (const b of branches) {
+    const opt = document.createElement("option");
+    opt.value = opt.textContent = b;
+    branchSel.appendChild(opt);
+  }
+  // keep the visible branch selected; fall back to main
+  branchSel.value = branches.includes(current) ? current : "main";
+}
+
+async function refreshStats() {
+  try {
+    const s = await fetch(`/stats?branch=${branch()}`).then(r => r.json());
+    document.getElementById("st-facts").textContent = s.facts;
+    document.getElementById("st-sources").textContent = s.sources;
+    document.getElementById("st-conclusions").textContent = s.conclusions;
+    document.getElementById("st-conflicts").textContent = s.open_conflicts;
+    document.getElementById("st-conflicts-card")
+      .classList.toggle("hot", s.open_conflicts > 0);
+  } catch (err) { /* a stats hiccup must never break the page */ }
+}
+
+async function refreshIntegrity() {
+  try {
+    const r = await fetch("/integrity").then(x => x.json());
+    const card = document.getElementById("st-integrity-card");
+    document.getElementById("st-integrity").textContent =
+      r.ok ? "ok" : r.problems.length + " issue" + (r.problems.length > 1 ? "s" : "");
+    card.classList.toggle("good", r.ok);
+    card.classList.toggle("bad", !r.ok);
+    card.title = r.ok ? "Evidence, supports, conflicts and event log all check out"
+                      : r.problems.join("\n");
+  } catch (err) { /* never break the page */ }
+}
+
+async function refreshWhatIfSources() {
+  const sel = document.getElementById("wi-source");
+  const keep = sel.value;
+  const sources = await fetch("/sources").then(r => r.json());
+  sel.innerHTML = "";
+  for (const s of sources.filter(x => !x.deleted)) {
+    const o = document.createElement("option");
+    o.value = s.id; o.textContent = s.title;
+    sel.appendChild(o);
+  }
+  if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+}
+
+function wiLine(cls, text) {
+  const d = document.createElement("div");
+  d.className = "wi-line " + (cls || "");
+  d.textContent = text;
+  return d;
+}
+
+document.getElementById("whatifform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const out = document.getElementById("wi-result");
+  const target = document.getElementById("wi-source").value;
+  const op = document.getElementById("wi-op").value;
+  out.innerHTML = "";
+  if (!target) { out.appendChild(wiLine("", "No source to test.")); return; }
+  const resp = await fetch(`/what-if?operation=${op}&target=${encodeURIComponent(target)}`);
+  const r = await resp.json();
+  if (!resp.ok) { out.appendChild(wiLine("wi-bad", r.detail || "refused")); return; }
+  const gone = r.facts_retracted.length + r.facts_removed.length;
+  const broken = r.conclusions_changed.length;
+  out.appendChild(wiLine(broken || gone ? "wi-bad" : "wi-ok",
+    `${gone} fact(s) ${op === "purge_source" ? "removed" : "retracted"}, ` +
+    `${broken} conclusion(s) would change.`));
+  for (const c of r.conclusions_changed)
+    out.appendChild(wiLine("", `${c.rule} ${JSON.stringify(c.params)}: ` +
+      `${c.before.status} (${JSON.stringify(c.before.value)}) -> ${c.after.status}`));
+  if (r.entities_removed.length)
+    out.appendChild(wiLine("", `${r.entities_removed.length} entit(ies) would disappear.`));
+  if (r.conflicts_opened || r.conflicts_closed)
+    out.appendChild(wiLine("", `conflicts: ${r.conflicts_opened} opened, ${r.conflicts_closed} closed.`));
+  out.appendChild(wiLine("", "Preview only. Nothing was changed."));
+});
+
+async function resolveConflict(conflictId, keepFactId) {
+  await fetch(`/conflicts/${conflictId}/resolve`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({keep_fact_id: keepFactId}),
+  });
+  refreshState();
+}
+
+async function showProof(conclusionId) {
+  const existing = document.getElementById("proof-" + conclusionId);
+  if (existing) { existing.remove(); return; }   // toggle
+  const text = await fetch(`/proof/${conclusionId}/text`).then(r => r.text());
+  const pre = document.createElement("pre");
+  pre.className = "proof";
+  pre.id = "proof-" + conclusionId;
+  pre.textContent = text;
+  const card = document.getElementById("concl-" + conclusionId);
+  card.after(pre);
+}
+
+async function refreshState() {
+  refreshStats();
+  refreshIntegrity();
+  refreshWhatIfSources();
+  const b = branch();
+  const [conflicts, conclusions] = await Promise.all([
+    fetch(`/conflicts?open_only=true&branch=${b}`).then(r => r.json()),
+    fetch(`/conclusions?include_closed=true&branch=${b}`).then(r => r.json()),
+  ]);
+
+  const cEl = document.getElementById("conflicts");
+  cEl.innerHTML = "";
+  if (!conflicts.length)
+    cEl.innerHTML = '<div class="empty">No open conflicts.</div>';
+  for (const c of conflicts) {
+    const div = document.createElement("div");
+    div.className = "conflict";
+    const head = document.createElement("div");
+    head.innerHTML = `<div class="pred">${c.predicate}</div>` +
+      `<div class="why">Sources disagree. The engine will not guess - ` +
+      `pick the fact to keep:</div>`;
+    div.appendChild(head);
+    for (const factId of c.fact_ids) {
+      const detail = await fetch(`/facts/${factId}`).then(r => r.json());
+      const row = document.createElement("div");
+      row.className = "candidate";
+      const src = detail.source ? detail.source.title : "no source";
+      const val = JSON.stringify(detail.fact.value);
+      row.innerHTML = `<span class="val">${val}</span>` +
+        `<span class="src">from ${src}</span>`;
+      const btn = document.createElement("button");
+      btn.textContent = "keep this";
+      btn.onclick = () => resolveConflict(c.id, factId);
+      row.appendChild(btn);
+      div.appendChild(row);
+    }
+    cEl.appendChild(div);
+  }
+
+  const kEl = document.getElementById("conclusions");
+  kEl.innerHTML = "";
+  if (!conclusions.length)
+    kEl.innerHTML = '<div class="empty">No conclusions derived yet.</div>';
+  for (const k of conclusions) {
+    const div = document.createElement("div");
+    div.className = "conclusion " + k.status;
+    div.id = "concl-" + k.id;
+    const valueHtml = k.status === "valid"
+      ? `<span class="value">${JSON.stringify(k.value)}</span>` : "";
+    div.innerHTML =
+      `<div class="head"><span class="rule">${k.rule}</span>` +
+      `<span class="badge ${k.status}">${k.status}</span>${valueHtml}</div>` +
+      `<div class="meta">${k.id}${k.reason ? " - " + k.reason : ""}</div>`;
+    div.onclick = () => showProof(k.id);
+    kEl.appendChild(div);
+  }
+}
+
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const box = document.getElementById("q");
+  const question = box.value.trim();
+  if (!question) return;
+  box.value = "";
+  const qEl = document.createElement("div");
+  qEl.className = "q";
+  qEl.textContent = question;
+  log.appendChild(qEl);
+  const aEl = document.createElement("div");
+  aEl.className = "a pending";
+  aEl.textContent = "...";
+  log.appendChild(aEl);
+  try {
+    const res = await fetch("/ask", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question, branch: branch()}),
+    });
+    const data = await res.json();
+    aEl.textContent = data.answer ?? data.detail ?? "(no answer)";
+  } catch (err) {
+    aEl.textContent = "error: " + err;
+  }
+  aEl.classList.remove("pending");
+  log.scrollTop = log.scrollHeight;
+  refreshState();
+});
+
+branchSel.addEventListener("change", refreshState);
+loadBranches().then(refreshState);
+</script>
+</body>
+</html>
