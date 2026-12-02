@@ -1,70 +1,92 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" font-family="'Space Grotesk', 'Helvetica Neue', Arial, sans-serif">
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10z" fill="#5f6b7a"/>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#161412"/>
     </marker>
   </defs>
-  <rect width="960" height="420" fill="#f8f9fb" rx="12"/>
+  <rect width="960" height="420" fill="#f4f3ef"/>
 
   <!-- inputs -->
   <g>
-    <rect x="24" y="40" width="200" height="52" rx="10" fill="#ffffff" stroke="#e3e7ee"/>
-    <text x="124" y="63" text-anchor="middle" font-size="13" font-weight="600" fill="#16202e">Connectors</text>
-    <text x="124" y="81" text-anchor="middle" font-size="11" fill="#5f6b7a">GitHub Status · USGS feeds</text>
+    <rect x="28" y="44" width="200" height="52" rx="3" fill="#161412"/>
+    <rect x="24" y="40" width="200" height="52" rx="3" fill="#ffffff" stroke="#161412" stroke-width="2"/>
+    <rect x="25" y="41" width="6" height="50" fill="#ff4d00"/>
+    <text x="124" y="63" text-anchor="middle" font-size="13" font-weight="600" fill="#161412">Connectors</text>
+    <text x="124" y="81" text-anchor="middle" font-size="9" font-family="\'IBM Plex Mono\', Menlo, Consolas, monospace" fill="#6e6a62">GitHub Status · USGS feeds</text>
 
-    <rect x="24" y="112" width="200" height="52" rx="10" fill="#ffffff" stroke="#e3e7ee"/>
-    <text x="124" y="135" text-anchor="middle" font-size="13" font-weight="600" fill="#16202e">Importers</text>
-    <text x="124" y="153" text-anchor="middle" font-size="11" fill="#5f6b7a">PDF · DOCX documents</text>
+    <rect x="28" y="116" width="200" height="52" rx="3" fill="#161412"/>
+    <rect x="24" y="112" width="200" height="52" rx="3" fill="#ffffff" stroke="#161412" stroke-width="2"/>
+    <rect x="25" y="113" width="6" height="50" fill="#ff4d00"/>
+    <text x="124" y="135" text-anchor="middle" font-size="13" font-weight="600" fill="#161412">Importers</text>
+    <text x="124" y="153" text-anchor="middle" font-size="9" font-family="\'IBM Plex Mono\', Menlo, Consolas, monospace" fill="#6e6a62">PDF · DOCX documents</text>
 
-    <rect x="24" y="184" width="200" height="52" rx="10" fill="#ffffff" stroke="#e3e7ee"/>
-    <text x="124" y="207" text-anchor="middle" font-size="13" font-weight="600" fill="#16202e">Your app / AI agent</text>
-    <text x="124" y="225" text-anchor="middle" font-size="11" fill="#5f6b7a">Python API · FastAPI · chat UI</text>
+    <rect x="28" y="188" width="200" height="52" rx="3" fill="#161412"/>
+    <rect x="24" y="184" width="200" height="52" rx="3" fill="#ffffff" stroke="#161412" stroke-width="2"/>
+    <rect x="25" y="185" width="6" height="50" fill="#ff4d00"/>
+    <text x="124" y="207" text-anchor="middle" font-size="13" font-weight="600" fill="#161412">Your app / AI agent</text>
+    <text x="124" y="225" text-anchor="middle" font-size="9" font-family="\'IBM Plex Mono\', Menlo, Consolas, monospace" fill="#6e6a62">Python API · FastAPI · chat UI</text>
   </g>
 
   <!-- engine -->
-  <rect x="300" y="30" width="360" height="330" rx="14" fill="#eef0fe" stroke="#c7cbf5"/>
-  <text x="480" y="58" text-anchor="middle" font-size="15" font-weight="700" fill="#4338ca">Memory Library engine</text>
+  <rect x="306" y="36" width="360" height="330" rx="3" fill="#161412"/>
+  <rect x="300" y="30" width="360" height="330" rx="3" fill="#ffe9de" stroke="#161412" stroke-width="3"/>
+  <text x="480" y="58" text-anchor="middle" font-size="15" font-weight="700" fill="#d63d00">Memory Library engine</text>
 
-  <g font-size="12" fill="#16202e">
-    <rect x="320" y="76" width="320" height="56" rx="9" fill="#ffffff" stroke="#e3e7ee"/>
+  <g font-size="12" fill="#161412">
+    <rect x="324" y="80" width="320" height="56" rx="3" fill="#161412"/>
+    <rect x="320" y="76" width="320" height="56" rx="3" fill="#ffffff" stroke="#161412" stroke-width="2"/>
+    <rect x="321" y="77" width="6" height="54" fill="#ff4d00"/>
     <text x="336" y="99" font-weight="600">Facts with two clocks</text>
-    <text x="336" y="117" font-size="11" fill="#5f6b7a">valid time vs learned time · evidence + excerpt</text>
+    <text x="336" y="117" font-size="9" font-family="\'IBM Plex Mono\', Menlo, Consolas, monospace" fill="#6e6a62">valid time vs learned time · evidence + excerpt</text>
 
-    <rect x="320" y="144" width="320" height="56" rx="9" fill="#ffffff" stroke="#e3e7ee"/>
+    <rect x="324" y="148" width="320" height="56" rx="3" fill="#161412"/>
+    <rect x="320" y="144" width="320" height="56" rx="3" fill="#ffffff" stroke="#161412" stroke-width="2"/>
+    <rect x="321" y="145" width="6" height="54" fill="#ff4d00"/>
     <text x="336" y="167" font-weight="600">Branches, merges, conflicts</text>
-    <text x="336" y="185" font-size="11" fill="#5f6b7a">explicit merges · disagreements surface, never guessed</text>
+    <text x="336" y="185" font-size="9" font-family="\'IBM Plex Mono\', Menlo, Consolas, monospace" fill="#6e6a62">explicit merges · disagreements surface, never guessed</text>
 
-    <rect x="320" y="212" width="320" height="56" rx="9" fill="#ffffff" stroke="#e3e7ee"/>
+    <rect x="324" y="216" width="320" height="56" rx="3" fill="#161412"/>
+    <rect x="320" y="212" width="320" height="56" rx="3" fill="#ffffff" stroke="#161412" stroke-width="2"/>
+    <rect x="321" y="213" width="6" height="54" fill="#ff4d00"/>
     <text x="336" y="235" font-weight="600">Dependency engine</text>
-    <text x="336" y="253" font-size="11" fill="#5f6b7a">conclusions recompute or flag when a fact changes</text>
+    <text x="336" y="253" font-size="9" font-family="\'IBM Plex Mono\', Menlo, Consolas, monospace" fill="#6e6a62">conclusions recompute or flag when a fact changes</text>
 
-    <rect x="320" y="280" width="320" height="56" rx="9" fill="#ffffff" stroke="#e3e7ee"/>
+    <rect x="324" y="284" width="320" height="56" rx="3" fill="#161412"/>
+    <rect x="320" y="280" width="320" height="56" rx="3" fill="#ffffff" stroke="#161412" stroke-width="2"/>
+    <rect x="321" y="281" width="6" height="54" fill="#ff4d00"/>
     <text x="336" y="303" font-weight="600">Proofs, replay, what-if dry runs</text>
-    <text x="336" y="321" font-size="11" fill="#5f6b7a">every answer traces to its evidence</text>
+    <text x="336" y="321" font-size="9" font-family="\'IBM Plex Mono\', Menlo, Consolas, monospace" fill="#6e6a62">every answer traces to its evidence</text>
   </g>
 
   <!-- store -->
   <rect x="300" y="376" width="360" height="0" rx="0" fill="none"/>
-  <rect x="330" y="368" width="300" height="40" rx="9" fill="#111827"/>
-  <text x="480" y="393" text-anchor="middle" font-size="12" font-weight="600" fill="#d8dee9">SQLite · append-only event log · crash-safe</text>
+  <rect x="334" y="372" width="300" height="40" rx="3" fill="#ff4d00"/>
+  <rect x="330" y="368" width="300" height="40" rx="3" fill="#161412" stroke="#161412" stroke-width="2"/>
+  <text x="480" y="393" text-anchor="middle" font-size="12" font-weight="600" fill="#f5f1e8">SQLite · append-only event log · crash-safe</text>
 
   <!-- outputs -->
   <g>
-    <rect x="736" y="76" width="200" height="52" rx="10" fill="#ffffff" stroke="#e3e7ee"/>
-    <text x="836" y="99" text-anchor="middle" font-size="13" font-weight="600" fill="#16202e">Answers with proof</text>
-    <text x="836" y="117" text-anchor="middle" font-size="11" fill="#5f6b7a">why an answer exists</text>
+    <rect x="740" y="80" width="200" height="52" rx="3" fill="#161412"/>
+    <rect x="736" y="76" width="200" height="52" rx="3" fill="#ffffff" stroke="#161412" stroke-width="2"/>
+    <rect x="737" y="77" width="6" height="50" fill="#ff4d00"/>
+    <text x="836" y="99" text-anchor="middle" font-size="13" font-weight="600" fill="#161412">Answers with proof</text>
+    <text x="836" y="117" text-anchor="middle" font-size="9" font-family="\'IBM Plex Mono\', Menlo, Consolas, monospace" fill="#6e6a62">why an answer exists</text>
 
-    <rect x="736" y="148" width="200" height="52" rx="10" fill="#ffffff" stroke="#e3e7ee"/>
-    <text x="836" y="171" text-anchor="middle" font-size="13" font-weight="600" fill="#16202e">What breaks</text>
-    <text x="836" y="189" text-anchor="middle" font-size="11" fill="#5f6b7a">impact before you change a fact</text>
+    <rect x="740" y="152" width="200" height="52" rx="3" fill="#161412"/>
+    <rect x="736" y="148" width="200" height="52" rx="3" fill="#ffffff" stroke="#161412" stroke-width="2"/>
+    <rect x="737" y="149" width="6" height="50" fill="#ff4d00"/>
+    <text x="836" y="171" text-anchor="middle" font-size="13" font-weight="600" fill="#161412">What breaks</text>
+    <text x="836" y="189" text-anchor="middle" font-size="9" font-family="\'IBM Plex Mono\', Menlo, Consolas, monospace" fill="#6e6a62">impact before you change a fact</text>
 
-    <rect x="736" y="220" width="200" height="52" rx="10" fill="#ffffff" stroke="#e3e7ee"/>
-    <text x="836" y="243" text-anchor="middle" font-size="13" font-weight="600" fill="#16202e">Integrity audit</text>
-    <text x="836" y="261" text-anchor="middle" font-size="11" fill="#5f6b7a">self-checks on every load</text>
+    <rect x="740" y="224" width="200" height="52" rx="3" fill="#161412"/>
+    <rect x="736" y="220" width="200" height="52" rx="3" fill="#ffffff" stroke="#161412" stroke-width="2"/>
+    <rect x="737" y="221" width="6" height="50" fill="#ff4d00"/>
+    <text x="836" y="243" text-anchor="middle" font-size="13" font-weight="600" fill="#161412">Integrity audit</text>
+    <text x="836" y="261" text-anchor="middle" font-size="9" font-family="\'IBM Plex Mono\', Menlo, Consolas, monospace" fill="#6e6a62">self-checks on every load</text>
   </g>
 
   <!-- arrows -->
-  <g stroke="#5f6b7a" stroke-width="1.6" fill="none">
+  <g stroke="#161412" stroke-width="2" fill="none">
     <path d="M224 66 H286" marker-end="url(#arr)"/>
     <path d="M224 138 H286" marker-end="url(#arr)"/>
     <path d="M224 210 H286" marker-end="url(#arr)"/>
