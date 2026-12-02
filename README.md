@@ -14,7 +14,7 @@ See **SETUP-MAC.md** for Mac setup and **CAPABILITY-MATRIX.md** for the
 honest tested/not-tested/absent inventory.
 
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![tests: 243](https://img.shields.io/badge/tests-243-brightgreen)
+![tests: 234 passing](https://img.shields.io/badge/tests-234%20passing-brightgreen)
 ![core dependencies: zero](https://img.shields.io/badge/core%20dependencies-zero-brightgreen)
 ![license: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -57,7 +57,7 @@ Run the tests:
 
 ```bash
 pip install -r requirements.txt
-python3 -m pytest tests/ -q          # 243 tests: correctness, scale, crash, concurrency, UI
+python3 -m pytest tests/ -q          # 234 passed, 3 skipped (the skips are optional Playwright UI tests)
 ML_SCALE=big python3 -m pytest tests/test_scale.py tests/test_stateful.py   # 50k-fact tier + 36k-operation random-walk audit (~2 min)
 ```
 
@@ -69,6 +69,10 @@ well under a second on a CI sandbox.
 Run the API + demo chat UI:
 
 ```bash
+# load real public data (GitHub Status + USGS, recorded fixtures, works offline)
+python3 demo_real.py --db memory.db \
+  --file memorylib/connectors/fixtures/usgs_all_day_2026-11-11T2030Z.json \
+  --incident-file memorylib/connectors/fixtures/github_incidents_2026-11-11T2053Z.json
 uvicorn api.main:app --reload
 # then open http://127.0.0.1:8000/
 ```

@@ -2,9 +2,8 @@
 
 This file says exactly what the project does today, what is only
 partially covered, and what is absent. Test counts refer to the full
-pytest suite (`python3 -m pytest tests/ -q` - 243 tests in the
-development sandbox, 217 plus the optional UI file skipped in a
-minimal install), verified in a clean venv on Linux.
+pytest suite (`python3 -m pytest tests/ -q` - 234 passed and 3
+optional Playwright UI tests skipped in a minimal install), verified in a clean venv on Linux.
 
 tests/test_scale.py is the volume suite: 10,000-fact ingest (50,000
 with `ML_SCALE=big`), 500-deep correction chains, 25-branch merge

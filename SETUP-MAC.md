@@ -36,9 +36,8 @@ that one test file skips itself.
 python3 -m pytest tests/ -q
 ```
 
-Expected: **200 passed, 1 skipped** (the skip is the optional Playwright
-UI regression file; with `playwright` + its chromium installed it is
-**243 passed**). This is the full correctness suite - it takes a few
+Expected: **234 passed, 3 skipped** (the skips are the optional Playwright
+UI tests; they need `playwright` + its chromium installed). This is the full correctness suite - it takes a few
 seconds.
 
 ## 4. Run the demos
