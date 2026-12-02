@@ -13,6 +13,38 @@ corner (including the event log), and can replay its entire history.
 See **SETUP-MAC.md** for Mac setup and **CAPABILITY-MATRIX.md** for the
 honest tested/not-tested/absent inventory.
 
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+![tests: 243](https://img.shields.io/badge/tests-243-brightgreen)
+![core dependencies: zero](https://img.shields.io/badge/core%20dependencies-zero-brightgreen)
+![license: MIT](https://img.shields.io/badge/license-MIT-green)
+
+## The problem
+
+AI agents and apps remember things, then the world changes and the memory
+lies. A fact stored last month is served as true today. Nobody can say
+where an answer came from, two updates disagree and one silently wins, and
+deleting a source leaves its conclusions behind.
+
+Memory Library treats memory like Git treats code: every fact carries its
+evidence and two clocks (when it was true, when the library learned it),
+disagreements become explicit conflicts instead of silent overwrites,
+conclusions know what they rest on and break loudly when that changes, and
+the whole history can be replayed and audited.
+
+![Memory Library demo UI](docs/screenshot-desktop.png)
+
+*The local demo UI, seeded with real public data (GitHub Status incidents
+and the USGS earthquake feed): 823 facts, 232 sources, derived conclusions
+with proofs, and a live integrity badge.*
+
+## Architecture
+
+![Architecture](docs/architecture.svg)
+
+The core engine (`memorylib/`) is **pure Python 3.10+ standard library** -
+no dependencies, one SQLite file, append-only event log. The FastAPI app,
+chat UI, connectors and importers are a thin layer on top.
+
 ## Quickstart
 
 No services, no build step, Python 3.10+ only:
