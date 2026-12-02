@@ -123,30 +123,6 @@ conclusions - revisions become corrections.
   review candidates (exactly that import's own facts, never inherited
   ones); nothing reaches main until you check a candidate and confirm
 
-## 6. Optional: local LLM extraction (Ollama)
-
-The extraction pipeline can use a local model instead of the rule-based
-extractor:
-
-```bash
-brew install ollama
-ollama serve            # in a separate terminal, if not auto-started
-ollama pull qwen3:4b    # downloads the model (several GB - check your disk)
-```
-
-Then in Python:
-
-```python
-from memorylib.extract import OllamaExtractor, suggest_facts
-result = suggest_facts(lib, source_id, OllamaExtractor(model="qwen3:4b"))
-```
-
-Note: this path is implemented but was **not validated against a live
-model** in the build environment - the deterministic RuleBasedExtractor
-is the tested path. The model only *suggests* candidates; every candidate
-still must quote the source verbatim and be confirmed by a human before
-it becomes a fact.
-
 ## Notes
 
 - All state lives in the SQLite db the server was started with -

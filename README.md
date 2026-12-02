@@ -261,19 +261,16 @@ that is a *verbatim substring* of the source - so a model can never invent
 a citation:
 
 ```python
-from memorylib.extract import RuleBasedExtractor, OllamaExtractor
+from memorylib.extract import RuleBasedExtractor
 from memorylib.extract import suggest_facts, confirm_facts
 
 src = lib.add_source("Incident note",
                      "payments-api error-rate: 4.2\nauth-service error-rate: 0.1")
 result = suggest_facts(lib, src, RuleBasedExtractor("2026-11-10T14:00:00"))
-# or OllamaExtractor(model="qwen3:4b") for a free local LLM
 confirm_facts(lib, src, result["accepted"])   # human-approved -> real facts
 ```
 
-`OllamaExtractor` talks to a local Ollama install (no API bill, works
-offline, a 3B-class model is fine) - it only *suggests*; truth and proofs
-still come from the engine.
+Extractors only *suggest*; truth and proofs still come from the engine.
 
 **The verification boundary, honestly:** the verbatim check proves the
 quoted words exist in the source. It does not prove the extracted claim is
@@ -409,7 +406,7 @@ memorylib/
   errors.py    InsufficientEvidence / ConflictedValue / NotFound / ...
   db.py        sqlite schema (the event log is the source of truth)
   rules.py     ReadView (dependency-tracking) + built-in rules
-  extract.py   document -> verified candidate facts (optional local LLM)
+  extract.py   document -> verified candidate facts (optional)
   importers.py real PDF/DOCX -> per-part sources + facts
   connectors/  bounded public-feed connectors (USGS, GitHub Status)
   library.py   MemoryLibrary: the whole public API
@@ -481,8 +478,7 @@ demo_real.py   live/public-feed demo (USGS + GitHub Status)
   inert data - all pinned by `tests/test_validation.py`.
 - **Durability**: a file-backed database survives process restarts
   (API-level restart test included).
-- **Performance** (measured in a Linux CI sandbox on modest x86 hardware,
-  sandbox, NOT on an M1): 300 fact assertions ~0.4s,
+- **Performance** (measured in a Linux CI sandbox on modest x86 hardware): 300 fact assertions ~0.4s,
   50 corrections with dependency recompute ~0.45s, full replay of 752
   events ~0.03s. The engine is idle-friendly: no background services.
 

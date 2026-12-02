@@ -85,11 +85,6 @@ retraction, purge, derive, entity merge/split, replay, event log.
 
 ## Known limits (by design or not yet done)
 
-- **OllamaExtractor is implemented but NOT validated against a live
-  model** in the build environment. The tested extraction path is the
-  deterministic RuleBasedExtractor. The Ollama path needs a local Ollama
-  install and a pulled model on the user's machine; treat its output
-  quality as unverified until tried.
 - **Human confirm is a review gate, not a truth guarantee.** The verbatim
   check proves the quoted words exist in the source; it does not prove
   the extracted claim is what those words mean. A human reviewing each
@@ -115,8 +110,7 @@ retraction, purge, derive, entity merge/split, replay, event log.
 - **Import extraction is plain text only.** PDF layout/images/tables are
   not recovered; DOCX provenance unit is the heading section (DOCX has no
   stable pages).
-- **Performance numbers were measured on a Linux x86 CI sandbox, not on
-  an M1 Mac.** No M1 measurement exists. The scale suite sizes are in
+- **Performance numbers were measured on a Linux x86 CI sandbox.** The scale suite sizes are in
   tests/test_scale.py (`ML_SCALE=standard|big`).
 
 ## Absent (not implemented)
@@ -130,7 +124,6 @@ retraction, purge, derive, entity merge/split, replay, event log.
 
 ## Still NOT verified (read before you claim anything publicly)
 
-- Never run on the owner's 8 GB M1 MacBook; timings are from a Linux sandbox.
-- The Ollama extractor path was not validated against a live local model.
+- Timings are from a Linux sandbox.
 - Single-process, single-connection design: threads are safe, multiple
   processes writing one file are not a supported mode.
