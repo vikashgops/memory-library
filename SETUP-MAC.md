@@ -77,9 +77,17 @@ scenario):
 - `search port 8080` (lexical search: verbatim tokens, no semantics)
 - resolve the open conflict with the **keep this** button
 
-### Option B: real public data (ships pre-loaded)
+### Option B: real public data (build it offline)
 
-The zip ships `real_memory.db`: the same UI pre-loaded with REAL public
+Build `real_memory.db` first (recorded fixtures, no network needed):
+
+```bash
+python3 demo_real.py --db real_memory.db \
+  --file memorylib/connectors/fixtures/usgs_all_day_2026-11-11T2030Z.json \
+  --incident-file memorylib/connectors/fixtures/github_incidents_2026-11-11T2053Z.json
+```
+
+That gives the same UI pre-loaded with REAL public
 data (a GitHub Status incident's full investigating -> resolved
 timeline and a day of USGS earthquakes), including two real derived
 conclusions - the incident's latest status and the strongest event in
