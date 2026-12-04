@@ -5,3 +5,13 @@ __pycache__/
 .hypothesis/
 *.egg-info/
 uploads/
+.venv/
+venv/
+.DS_Store
+.env
+.env.local
+*.sqlite
+*.sqlite3
+build/
+dist/
+.coverage
