@@ -61,6 +61,8 @@ python3 -m pytest tests/ -q          # 241 passed, 3 skipped (the skips are opti
 ML_SCALE=big python3 -m pytest tests/test_scale.py tests/test_stateful.py   # 50k-fact tier + 36k-operation random-walk audit (~2 min)
 ```
 
+The author has run this test suite on their own laptop.
+
 The scale suite (tests/test_scale.py) hammers the engine with 10,000-fact
 ingest, deep correction chains, dozens of branch merges, conflict clusters
 and full replay snapshot-equality. Ingest stays linear: 10k facts land in
