@@ -57,7 +57,7 @@ Run the tests:
 
 ```bash
 pip install -r requirements.txt
-python3 -m pytest tests/ -q          # 241 passed, 3 skipped (the skips are optional Playwright UI tests)
+python3 -m pytest tests/ -q          # 243 passed, 3 skipped (the skips are optional Playwright UI tests)
 ML_SCALE=big python3 -m pytest tests/test_scale.py tests/test_stateful.py   # 50k-fact tier + 36k-operation random-walk audit (~2 min)
 ```
 
