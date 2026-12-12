@@ -14,7 +14,8 @@ from hypothesis import HealthCheck, settings, strategies as st
 from hypothesis.stateful import (RuleBasedStateMachine, initialize, invariant,
                                  precondition, rule)
 
-from memorylib import ManualClock, MemoryLibError, MemoryLibrary, NotFound
+from memorylib import (MAIN_BRANCH, ManualClock, MemoryLibError, MemoryLibrary,
+                       NotFound)
 
 ENT = ["A", "B", "C"]
 PRED = ["p", "q"]
@@ -91,18 +92,14 @@ class LibraryMachine(RuleBasedStateMachine):
         sid = data.draw(st.sampled_from(self.sources))
         op = "purge_source" if purge else "delete_source"
         preview = self.lib.what_if_safe(op, sid)
-        live_before = {c["id"]: (c["status"], c["value"])
-                       for c in self.lib.conclusions(include_closed=True)} \
-            if self._has_inc() else {}
+        live_before = self._conclusion_snapshot()
         try:
             getattr(self.lib, op)(sid)
         except (MemoryLibError, NotFound):
             assert preview is None
             return
         assert preview is not None
-        after = {c["id"]: (c["status"], c["value"])
-                 for c in self.lib.conclusions(include_closed=True)} \
-            if self._has_inc() else {}
+        after = self._conclusion_snapshot()
         predicted = {c["id"]: (c["after"]["status"], c["after"]["value"])
                      for c in preview["conclusions_changed"]}
         for cid, state in predicted.items():
@@ -117,6 +114,24 @@ class LibraryMachine(RuleBasedStateMachine):
     def _has_inc(self):
         import inspect
         return "include_closed" in inspect.signature(self.lib.conclusions).parameters
+
+    def _conclusion_snapshot(self):
+        """Every conclusion on every branch.
+
+        A what_if preview covers the whole database, while conclusions()
+        defaults to the main branch. Comparing a preview against main alone
+        reports a branch conclusion the preview predicted would change as
+        missing, which is what the CI failure on 2026-12-12 was.
+        """
+        if not self._has_inc():
+            return {}
+        branches = [MAIN_BRANCH] + [b for b in self.lib.branches()
+                                    if b != MAIN_BRANCH]
+        snapshot = {}
+        for branch in branches:
+            for c in self.lib.conclusions(branch=branch, include_closed=True):
+                snapshot[c["id"]] = (c["status"], c["value"])
+        return snapshot
 
     @rule()
     def branch_edit_merge(self):
